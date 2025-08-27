@@ -1,4 +1,5 @@
 import 'package:assignment_ex_10/pages/login_page.dart';
+import 'package:assignment_ex_10/services/auth_services.dart';
 import 'package:flutter/material.dart';
 
 class SignUpPage extends StatefulWidget {
@@ -9,6 +10,35 @@ class SignUpPage extends StatefulWidget {
 }
 
 class _SignUpPageState extends State<SignUpPage> {
+
+  final authService = AuthService();
+
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
+
+  void signUp() async {
+    final email = _emailController.text;
+    final password = _passwordController.text;
+    final confirmPassword = _confirmPasswordController.text;
+
+    if(password!=confirmPassword){
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Passwords don\'t match')));
+      return;
+    }
+
+    try{
+      await authService.signUpWithEmailPassword(email, password);
+      if(mounted){
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Registration Successful')));
+      }
+    }catch(e){
+      if(mounted){
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -55,6 +85,7 @@ class _SignUpPageState extends State<SignUpPage> {
                       Padding(
                         padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
                         child: TextField(
+                          controller: _emailController,
                           decoration: InputDecoration(
                               labelText: 'Email',
                               border: OutlineInputBorder(
@@ -67,6 +98,7 @@ class _SignUpPageState extends State<SignUpPage> {
                       Padding(
                         padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
                         child: TextField(
+                          controller: _passwordController,
                           decoration: InputDecoration(
                               labelText: 'Password',
                               border: OutlineInputBorder(
@@ -79,6 +111,7 @@ class _SignUpPageState extends State<SignUpPage> {
                       Padding(
                         padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
                         child: TextField(
+                          controller: _confirmPasswordController,
                           decoration: InputDecoration(
                             labelText: 'Confirm Password',
                             border: OutlineInputBorder(
@@ -99,7 +132,7 @@ class _SignUpPageState extends State<SignUpPage> {
                                   borderRadius: BorderRadius.circular(8)
                               )
                           ),
-                          onPressed: () {},
+                          onPressed: signUp,
                           child: Text(
                             'Sign Up',
                             style: TextStyle(
